@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "nexcore",
+	"version": "${version}",
+	"name": "NexCore",
+	"description": "Client-side utility mod for singleplayer testing of the Fabric API on Minecraft 26.3.",
+	"authors": [
+		"artem"
+	],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.nexcore.client.NexCoreClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "nexcore.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
