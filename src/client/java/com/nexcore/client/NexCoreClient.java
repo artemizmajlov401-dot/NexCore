@@ -59,10 +59,20 @@ public class NexCoreClient implements ClientModInitializer {
 		modules.add(new CustomSky());
 		modules.forEach(Module::init);
 
+		// Правила: читаем принятое состояние с диска до регистрации обработчиков.
+		RulesManager.load();
+
 		keyGui = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.nexcore.gui", InputConstants.Type.KEYBOARD, InputConstants.KEY_LSHIFT, NexCoreCategory.get()));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (RulesManager.isPending()) {
+				// Пока правила не приняты, клиентом пользоваться нельзя: блокируем и ClickGUI, и модули.
+				// Держим окно в tick-хуке, а не один раз на старте: игра успевает поставить
+				// TitleScreen поверх, а любой экран с shouldCloseOnEsc его случайно не закроет.
+				showRulesIfNeeded(client);
+				return;
+			}
 			if (keyGui != null && keyGui.consumeClick()) {
 				client.setScreenAndShow(new NexUI(modules));
 				return;
@@ -76,6 +86,18 @@ public class NexCoreClient implements ClientModInitializer {
 		HudElementRegistry.addLast(
 				Identifier.fromNamespaceAndPath("nexcore", "hud"),
 				(g, dt) -> renderHud(g));
+	}
+
+	/**
+	 * Показывает окно правил, пока текущая версия не принята.
+	 * Экран пересоздаётся только если открыт другой: повторная установка каждый тик
+	 * сбрасывала бы прокрутку и состояние флажка.
+	 */
+	private void showRulesIfNeeded(Minecraft client) {
+		if (client.gui == null || client.gui.screen() instanceof RulesScreen) {
+			return;
+		}
+		client.gui.setScreen(new RulesScreen(modules));
 	}
 
 	/** Компактное окошко в левом верхнем углу: гусь + NexCore | FPS | Ping | XYZ, ниже модули. */

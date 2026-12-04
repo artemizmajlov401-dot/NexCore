@@ -42,5 +42,9 @@ public final class NexCoreState {
 	// CustomSky
 	public static volatile int customSkyIndex;
 
+	// Rules
+	public static volatile boolean rulesAccepted = false;
+	public static volatile int rulesAcceptedVersion = 0;
+
 	private NexCoreState() {}
 }
